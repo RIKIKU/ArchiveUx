@@ -39,6 +39,8 @@
  * @typedef {object} OtherApp
  * @property {string} name its name as shown ("PagerArchive")
  * @property {string} href its address, opened in the same tab
+ * @property {string} [icon] its icon, one of the frame's icons (icons.js), as a menu entry's (0.8.0)
+ * @property {string} [svg] or its own icon's inner markup; with either, phones show the icon alone
  */
 
 /**

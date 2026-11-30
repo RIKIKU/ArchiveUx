@@ -1,8 +1,8 @@
 <script>
 	// The frame in the gallery (frame.html): the whole page is the frame, as
 	// an app draws it, with made-up content. Everything optional starts as
-	// the address says (?dock=0, ?switcher=0, ?signedin=1, ?shrunk=1,
-	// ?notice=1, ?look=console, ?theme=dark), and the switches on the page
+	// the address says (?dock=0, ?switcher=0, ?switchericon=1, ?signedin=1,
+	// ?shrunk=1, ?notice=1, ?look=console, ?theme=dark), and the switches on the page
 	// change it. The look and theme are chosen in the account menu, signed in
 	// or not.
 	import Frame from '../src/components/Frame.svelte';
@@ -19,6 +19,7 @@
 
 	let dock = $state(flag('dock', true));
 	let switcher = $state(flag('switcher', true));
+	let switcherIcon = $state(flag('switchericon', false));
 	let signedIn = $state(flag('signedin', false));
 	let shrunk = $state(flag('shrunk', false));
 	let notice = $state(flag('notice', false));
@@ -65,11 +66,13 @@
 	];
 	const leds = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'];
 	const go = (e) => e.preventDefault();
+	// The other app's own icon (made up: a pager), passed as an app passes its own (svg).
+	const pagerIcon = '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="14" r="1"/>';
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the demo stops links leaving the page) -->
 <div onclick={(e) => e.target.closest?.('a[href^="/"]') && go(e)}>
-	<Frame {shrunk} otherApp={switcher ? { name: 'PagerArchive', href: '#other-app' } : null} onswitch={go} dock={dock ? dockBar : undefined} dockLabel="Now playing">
+	<Frame {shrunk} otherApp={switcher ? { name: 'PagerArchive', href: '#other-app', svg: switcherIcon ? pagerIcon : undefined } : null} onswitch={go} dock={dock ? dockBar : undefined} dockLabel="Now playing">
 		{#snippet menu()}
 			<Menu
 				brand={{ name: 'RadioArchive', mark: 'RA', href: '/' }}
@@ -111,6 +114,7 @@
 			<legend>Frame parts</legend>
 			<label><input type="checkbox" bind:checked={dock} /> Dock</label>
 			<label><input type="checkbox" bind:checked={switcher} /> App switcher</label>
+			<label><input type="checkbox" bind:checked={switcherIcon} /> Switcher with its icon</label>
 			<label><input type="checkbox" bind:checked={signedIn} /> Signed in</label>
 			<label><input type="checkbox" bind:checked={shrunk} /> Shrunk menu</label>
 			<label><input type="checkbox" bind:checked={notice} /> Notice</label>
