@@ -9,6 +9,8 @@
 	import { looks, over, parseColour, ratio, resolve, tokensOf } from '../scripts/tokens.mjs';
 	import LiveBadge from '../src/components/LiveBadge.svelte';
 	import ErrorSummary from '../src/components/ErrorSummary.svelte';
+	import Icon from '../src/components/Icon.svelte';
+	import { iconNames } from '../src/components/icons.js';
 	import { tick } from 'svelte';
 
 	const leds = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'];
@@ -357,6 +359,16 @@
 				</div>
 			</div>
 		</div>
+	</section>
+
+	<section>
+		<h2>Icons</h2>
+		<p class="muted">The frame's icons (icons.js), each by the name an app passes to <code>Icon</code>, a menu entry or the app switcher, in <code>--fg</code> at <code>--icon-size-large</code>.</p>
+		<ul class="icons">
+			{#each iconNames as n (n)}
+				<li><Icon name={n} /><code>{n}</code></li>
+			{/each}
+		</ul>
 	</section>
 
 	<section>
@@ -709,6 +721,26 @@
 		border: var(--border-width-strong) solid transparent;
 		border-radius: var(--radius-small);
 		font-weight: var(--weight-strong);
+	}
+	.icons {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+		gap: var(--space-md);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	.icons li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		min-width: 0;
+		color: var(--fg);
+		overflow-wrap: anywhere;
+	}
+	.icons :global(.ui-icon) {
+		width: var(--icon-size-large);
+		height: var(--icon-size-large);
 	}
 	.swatches {
 		display: grid;

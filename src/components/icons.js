@@ -71,7 +71,12 @@ export const icons = {
 	// A pager (0.8.1): PagerArchive's icon, for the app switcher's otherApp
 	// (icon: 'pager'). Drawn for RadioArchive in this set's outline style,
 	// and chosen by the owner (2026-12-01): a body, its screen, two buttons.
-	pager: '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -10" /><path d="M7 9h10v3h-10l0 -3" /><path d="M8 15.5h.01" /><path d="M12 15.5h.01" />'
+	pager: '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -10" /><path d="M7 9h10v3h-10l0 -3" /><path d="M8 15.5h.01" /><path d="M12 15.5h.01" />',
+	// A radio (0.8.2): RadioArchive's icon (Tabler's device-radio), for the
+	// app switcher's otherApp (icon: 'radio') and a Listen button. Exactly the
+	// paths PagerArchive drew its Listen button with, so both apps draw the
+	// same one (owner, 2026-11-30).
+	radio: '<path d="M14 3l-9.371 3.749a1 1 0 0 0 -.629 .928v11.323a1 1 0 0 0 1 1h14a1 1 0 0 0 1 -1v-11a1 1 0 0 0 -1 -1h-14.5" /><path d="M4 12h16" /><path d="M7 12v-2" /><path d="M17 16v.01" /><path d="M13 16v.01" />'
 };
 
 /** The names of the frame's icons. */
