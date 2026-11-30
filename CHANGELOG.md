@@ -2,6 +2,13 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
+## 0.8.1
+
+A pager joins the frame's icons, as `pager` (owner, 2026-12-01). It's the icon RadioArchive drew for its switcher to PagerArchive, so either app can now name it, `otherApp: { …, icon: 'pager' }`, instead of passing its own `svg`. Nothing else changes; moving from 0.8.0 needs no change in the app.
+
+- **Icons**: `pager`, a 24 x 24 outline in the set's style: a body, its screen and two buttons.
+- **Gallery**: the frame page's "Switcher with its icon" (`?switchericon=1`) now shows `pager` by name, in place of the made-up icon it passed as `svg`.
+
 ## 0.8.0
 
 The owner (2026-11-30), of the switcher's word on a phone, where it squeezes the top bar's search box: remove the word "and just use the icon". Agreed shape: desktops show the icon and the name, phones the icon only.

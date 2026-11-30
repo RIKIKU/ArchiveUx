@@ -67,7 +67,11 @@ export const icons = {
 	'sort-up': '<path d="M6 15l6 -6l6 6" />',
 	'sort-down': '<path d="M6 9l6 6l6 -6" />',
 	info: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" />',
-	error: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 8v4" /><path d="M12 16h.01" />'
+	error: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 8v4" /><path d="M12 16h.01" />',
+	// A pager (0.8.1): PagerArchive's icon, for the app switcher's otherApp
+	// (icon: 'pager'). Drawn for RadioArchive in this set's outline style,
+	// and chosen by the owner (2026-12-01): a body, its screen, two buttons.
+	pager: '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -10" /><path d="M7 9h10v3h-10l0 -3" /><path d="M8 15.5h.01" /><path d="M12 15.5h.01" />'
 };
 
 /** The names of the frame's icons. */

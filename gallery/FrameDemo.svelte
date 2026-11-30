@@ -66,13 +66,12 @@
 	];
 	const leds = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'];
 	const go = (e) => e.preventDefault();
-	// The other app's own icon (made up: a pager), passed as an app passes its own (svg).
-	const pagerIcon = '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="14" r="1"/>';
+	// The other app's icon: the frame's own pager (0.8.1), passed by name.
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the demo stops links leaving the page) -->
 <div onclick={(e) => e.target.closest?.('a[href^="/"]') && go(e)}>
-	<Frame {shrunk} otherApp={switcher ? { name: 'PagerArchive', href: '#other-app', svg: switcherIcon ? pagerIcon : undefined } : null} onswitch={go} dock={dock ? dockBar : undefined} dockLabel="Now playing">
+	<Frame {shrunk} otherApp={switcher ? { name: 'PagerArchive', href: '#other-app', icon: switcherIcon ? 'pager' : undefined } : null} onswitch={go} dock={dock ? dockBar : undefined} dockLabel="Now playing">
 		{#snippet menu()}
 			<Menu
 				brand={{ name: 'RadioArchive', mark: 'RA', href: '/' }}
