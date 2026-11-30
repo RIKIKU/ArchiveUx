@@ -62,6 +62,33 @@ test('the app switcher: the other app by name, in the same tab, before the accou
 	assert.doesNotMatch(link, /target=/);
 	assert.match(out, />PagerArchive</);
 	assert.ok(out.indexOf('data-app-switcher') < out.indexOf('id="acct"'));
+	// Without an icon, as before 0.8.0: the switch icon, the name shown, no tooltip, nothing hidden on phones.
+	assert.doesNotMatch(link, /title=|class="[^"]*own/);
+	assert.match(out, new RegExp(`<svg[^>]*>${escape(c.index.icons.switch)}</svg><span class="name[^"]*">PagerArchive</span>`));
+});
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('the app switcher with the other app\'s icon: drawn in place of the switch icon, the name in the tooltip and the accessible name', () => {
+	const svg = '<circle cx="12" cy="12" r="3"></circle>';
+	const out = html(c.Frame, { otherApp: { name: 'Radio', href: '/radio/', svg } });
+	const link = out.match(/<a[^>]*data-app-switcher[^>]*>/)?.[0];
+	assert.ok(link, out);
+	assert.match(link, /aria-label="Switch to Radio"/);
+	assert.match(link, /title="Radio"/);
+	assert.match(link, /class="switcher[^"]*\bown\b/);
+	assert.match(out, new RegExp(`<svg[^>]*>${escape(svg)}</svg><span class="name[^"]*">Radio</span>`));
+	assert.ok(!out.includes(c.index.icons.switch), 'no switch icon');
+	// One of the frame's icons by name, as a menu entry's.
+	const named = html(c.AppSwitcher, { name: 'PagerArchive', href: '/', icon: 'list' });
+	assert.ok(named.includes(c.index.icons.list));
+	assert.match(named, /title="PagerArchive"/);
+	// The phone rule: the name hidden only with an icon, and the link a --target square.
+	const src = readFileSync(new URL('../src/components/AppSwitcher.svelte', import.meta.url), 'utf8');
+	const phone = src.slice(src.indexOf('@media (max-width: 47.99rem)'));
+	assert.match(phone, /\.own \.name \{[^}]*position: absolute;[^}]*clip: rect\(0, 0, 0, 0\)/);
+	assert.match(phone, /\.own \{[^}]*min-width: var\(--target\);/);
+	assert.match(src, /\.switcher \{[^}]*min-height: var\(--target\)/);
 });
 
 test('the dock: only when the app passes one, as a labelled region after the page', () => {

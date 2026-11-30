@@ -2,6 +2,17 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
+## 0.8.0
+
+The owner (2026-11-30), of the switcher's word on a phone, where it squeezes the top bar's search box: remove the word "and just use the icon". Agreed shape: desktops show the icon and the name, phones the icon only.
+
+**Nothing changes for an app that doesn't opt in**: without an icon the switcher draws exactly as in 0.7.0 on every screen (the `switch` icon and the name, no tooltip), and no token, class, pairing or other component changes. Moving from 0.7.0 needs no change in the app; to show the other app's icon, pass it on `otherApp`.
+
+- **`otherApp`** (`Frame`) and **`AppSwitcher`** take the other app's icon as a menu entry does: `icon` (one of the frame's icons, by name) or `svg` (the app's own icon's inner markup). With one, the switcher draws it in place of `switch`; under 48rem the icon alone shows, at `--icon-size-large`, in a square at least `--target` wide and high, the name visually hidden but still in the link; the accessible name stays "Switch to {name}", and the tooltip (`title`) is the name. 48rem and wider: the icon and the name.
+- **Rules** (section 4, "App switcher": the other app's icon).
+- **Gallery**: the frame page's "Switcher with its icon" (`?switchericon=1`), with a made-up pager icon.
+- **Tests**: the switcher with an icon (by name and as markup), its tooltip, accessible name and phone rule; and without one, as before.
+
 ## 0.7.0
 
 The owner (2026-11-28): "Light/dark should also be shared" across the apps on one parent domain, as the look is.

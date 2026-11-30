@@ -7,7 +7,7 @@
 	// BottomBar, AccountMenu, or its own).
 	//
 	// Two parts are optional and absent unless the app asks:
-	// - the app switcher: pass otherApp, { name, href }, from the app's
+	// - the app switcher: pass otherApp, { name, href, icon?, svg? }, from the app's
 	//   setting naming the other app (a combined deployment); with none, there
 	//   is no switcher;
 	// - the dock: pass a dock snippet on the pages that have one (a player's
@@ -58,7 +58,7 @@
 		<div class="start">{@render start?.()}</div>
 		<div class="tools">
 			{@render tools?.()}
-			{#if otherApp?.name && otherApp?.href}<AppSwitcher name={otherApp.name} href={otherApp.href} {onswitch} />{/if}
+			{#if otherApp?.name && otherApp?.href}<AppSwitcher name={otherApp.name} href={otherApp.href} icon={otherApp.icon} svg={otherApp.svg} {onswitch} />{/if}
 			{@render account?.()}
 		</div>
 	</header>
