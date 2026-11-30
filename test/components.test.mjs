@@ -37,7 +37,7 @@ const html = (C, props = {}) => render(C, { props }).body.replace(/<!--[^>]*-->/
 
 test('every component is in the index', () => {
 	for (const n of NAMES) assert.equal(typeof c.index[n], 'function', n);
-	assert.ok(['signin', 'switch', 'calendar', 'previous', 'next', 'sort-none', 'sort-up', 'sort-down', 'info', 'error', 'warning'].every((n) => c.index.iconNames.includes(n)));
+	assert.ok(['signin', 'switch', 'calendar', 'previous', 'next', 'sort-none', 'sort-up', 'sort-down', 'info', 'error', 'warning', 'pager', 'radio'].every((n) => c.index.iconNames.includes(n)));
 	assert.equal(typeof c.index.openPicker, 'function');
 	assert.equal(typeof c.index.focusField, 'function');
 });
@@ -167,6 +167,15 @@ test('an icon is hidden from assistive technology; an app passes its own as svg'
 	assert.match(html(c.Icon, { name: 'switch' }), /<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path/);
 	assert.match(html(c.Icon, { svg: '<circle cx="12" cy="12" r="4" />' }), /<circle cx="12"/);
 	assert.match(html(c.Icon, { name: 'no-such-icon' }), /<svg class="ui-icon"[^>]*><\/svg>/);
+});
+
+test('the radio (0.8.2): the paths PagerArchive drew its Listen button with, by name in Icon and the switcher', () => {
+	const radio = '<path d="M14 3l-9.371 3.749a1 1 0 0 0 -.629 .928v11.323a1 1 0 0 0 1 1h14a1 1 0 0 0 1 -1v-11a1 1 0 0 0 -1 -1h-14.5" /><path d="M4 12h16" /><path d="M7 12v-2" /><path d="M17 16v.01" /><path d="M13 16v.01" />';
+	assert.equal(c.index.icons.radio, radio);
+	assert.ok(html(c.Icon, { name: 'radio' }).includes(radio));
+	const out = html(c.AppSwitcher, { name: 'RadioArchive', href: '/', icon: 'radio' });
+	assert.ok(out.includes(radio));
+	assert.ok(!out.includes(c.index.icons.switch), 'no switch icon');
 });
 
 // DateRange (0.4.0). Days in 2020, so the labels carry the year whatever today is.

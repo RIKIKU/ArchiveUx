@@ -2,6 +2,13 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
+## 0.8.2
+
+A radio joins the frame's icons, as `radio` (owner, 2026-11-30). It's the icon PagerArchive's Listen button shows, exactly its paths (Tabler's device-radio), so both apps can draw the same one: PagerArchive's switcher names it, `otherApp: { …, icon: 'radio' }`, instead of passing its own `svg`. Nothing else changes; moving from 0.8.1 needs no change in the app.
+
+- **Icons**: `radio`, a 24 x 24 outline in the set's style: a body with its strap, a dial and two buttons.
+- **Gallery**: the first page has a new "Icons" section, every one of the frame's icons with its name, in the look and theme chosen at the top.
+
 ## 0.8.1
 
 A pager joins the frame's icons, as `pager` (owner, 2026-12-01). It's the icon RadioArchive drew for its switcher to PagerArchive, so either app can now name it, `otherApp: { …, icon: 'pager' }`, instead of passing its own `svg`. Nothing else changes; moving from 0.8.0 needs no change in the app.
