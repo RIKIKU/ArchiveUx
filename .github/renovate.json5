@@ -1,0 +1,72 @@
+// What the maintenance workflow (.github/workflows/maintenance.yml) updates,
+// and when, in the spirit of RadioArchive's and PagerArchive's: the gallery's
+// and checks' npm packages (devDependencies, package-lock.json) and the
+// workflows' actions, monthly, each held 3 days after its release;
+// vulnerability fixes at once, labelled "security". Renovate reads this;
+// later rules override earlier ones.
+//
+// An update never releases ArchiveUx: it doesn't touch package.json's
+// version or CHANGELOG.md, and tags no release. The apps pin a release tag
+// (github:RIKIKU/ArchiveUx#vX.Y.Z) and move to a new one by hand.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  // Nothing from presets: every rule is here.
+  extends: [],
+  enabledManagers: ["npm", "github-actions"],
+  timezone: "Etc/UTC",
+  dependencyDashboard: false,
+  labels: ["maintenance"],
+  assignees: ["RIKIKU"],
+  // Commits through GitHub's API, so they're the app's and verified.
+  platformCommit: "enabled",
+  // A fix for a known vulnerability (GitHub's alerts, and the OSV database's)
+  // gets its own pull request at once, whatever the schedule, labelled
+  // "security" as well as "maintenance". It doesn't wait the 3 days below.
+  vulnerabilityAlerts: {addLabels: ["security"], minimumReleaseAge: null},
+  osvVulnerabilityAlerts: true,
+  npm: {rangeStrategy: "bump"},
+  packageRules: [
+    // Every minor and patch update, npm packages and actions alike, in one
+    // pull request on the 1st of the month, each held 3 days after its
+    // release. Actions are pinned by digest, so a moved tag is a digest
+    // update, in this one too.
+    {
+      matchManagers: ["npm", "github-actions"],
+      matchUpdateTypes: ["minor", "patch", "digest", "pinDigest"],
+      groupName: "dependencies",
+      group: {branchTopic: "dependencies"},
+      schedule: ["* * 1 * *"],
+      minimumReleaseAge: "3 days",
+    },
+    // A major version, the same day and the same wait, in a pull request of
+    // its own each, for the owner's review.
+    {
+      matchManagers: ["npm", "github-actions"],
+      matchUpdateTypes: ["major"],
+      schedule: ["* * 1 * *"],
+      minimumReleaseAge: "3 days",
+    },
+    {
+      matchManagers: ["github-actions"],
+      matchDepTypes: ["action"],
+      pinDigests: true,
+    },
+    // Renovate's own image (maintenance.yml's renovate-version) has no release
+    // dates, so it would otherwise wait forever.
+    {
+      matchPackageNames: ["ghcr.io/renovatebot/renovate"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    // What ArchiveUx asks of the apps (the Svelte it works with, the Node it
+    // needs) is a promise to them, so it changes only by hand, in a release.
+    {
+      matchDepTypes: ["peerDependencies", "engines"],
+      enabled: false,
+    },
+    // Node's long-term support (even) versions only, in CI.
+    {
+      matchPackageNames: ["node"],
+      allowedVersions: "/^\\d*[02468]([.-]|$)/",
+    },
+  ],
+}
