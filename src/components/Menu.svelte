@@ -37,15 +37,22 @@
 	const isOpen = (/** @type {Group} */ g) => shrunk || holds(g) || (open[g.id] ?? !g.closed);
 	const said = (/** @type {Entry | Group} */ x) => (x.says ? x.says : x.count ? `, ${x.count}` : '');
 	const named = (/** @type {Entry | Group} */ x) => (x.says || x.count || x.dot ? `${x.label}${said(x)}` : undefined);
+	const mark = $derived(brand.mark ?? brand.name.slice(0, 2));
+	// Label in name (WCAG 2.5.3, 0.8.3): an accessible name holds the words
+	// shown, as whole words. So a space parts the label from its count (the
+	// flex row draws no space; "Admin 3" is in "Admin, 3 waiting", "Admin3"
+	// is not), and the mark from the brand's name; and the shrunk brand,
+	// which shows only its mark, is named by the mark first ("PA,
+	// PagerArchive").
 </script>
 
 {#snippet marks(/** @type {Entry | Group} */ x)}
-	{#if x.dot}<span class="dot" aria-hidden="true"></span>{/if}{#if x.count}<span class="count" class:quiet={x.quiet} aria-hidden="true">{x.count}</span>{/if}
+	{#if x.dot}<span class="dot" aria-hidden="true"></span>{/if}{#if x.count}{' '}<span class="count" class:quiet={x.quiet} aria-hidden="true">{x.count}</span>{/if}
 {/snippet}
 
 <div class="menu" class:shrunk>
-	<a class="brand" href={brand.href} aria-label={shrunk ? brand.name : undefined}
-		><span class="mark" aria-hidden="true">{brand.mark ?? brand.name.slice(0, 2)}</span><span class="name">{brand.name}</span></a
+	<a class="brand" href={brand.href} aria-label={shrunk ? `${mark}, ${brand.name}` : undefined}
+		><span class="mark" aria-hidden="true">{mark}</span>{' '}<span class="name">{brand.name}</span></a
 	>
 	<ul class="tree">
 		{#each top as e (e.href)}

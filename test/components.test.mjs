@@ -122,7 +122,7 @@ test('the account menu signed out: Sign in, and the theme and look still choosab
 
 test('the account menu signed in: who, the links, Sign out; no Sign in', () => {
 	const out = html(c.AccountMenu, { account: { name: 'Sam Example', email: 'sam@example.org' }, links: [{ href: '/account', label: 'Profile', icon: 'profile' }] });
-	assert.match(out, /aria-label="Account menu, Sam Example"/);
+	assert.match(out, /aria-label="SE, Account menu, Sam Example"/);
 	assert.match(out, />SE</);
 	assert.match(out, /sam@example\.org/);
 	assert.match(out, /href="\/account"[^>]*>.*Profile/s);
@@ -147,6 +147,66 @@ test('the side menu: the current page, counts said in words, a closed group stay
 	assert.match(out, /id="menu-a" class="entries[^"]*" hidden/);
 	assert.doesNotMatch(out, /id="menu-b" class="entries[^"]*" hidden/);
 	assert.match(out, /data-release-target[^>]*>v1\.2\.3/);
+});
+
+// Label in name (WCAG 2.5.3; axe's label-content-name-mismatch, on by
+// default from axe-core 4.14): every element with an aria-label shows only
+// words its name holds, whole and in order. Its text is read as axe reads
+// it: every text inside it, aria-hidden or not, joined with nothing
+// between (so "Admin" then a "3" pill reads "Admin3" unless the markup has
+// a space), split into words. CSS isn't applied here, so the caller names
+// the classes whose text the styles hide (the shrunk menu's labels).
+const words = (s) =>
+	s
+		.toLowerCase()
+		.replace(/&[a-z]+;|&#\d+;/g, ' ')
+		.replace(/[^\p{L}\p{N}]+/gu, ' ')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean);
+function labelsNotInName(out, hidden = []) {
+	const bad = [];
+	for (const m of out.matchAll(/<(a|button)\b([^>]*)\saria-label="([^"]*)"[^>]*>([\s\S]*?)<\/\1>/g)) {
+		let inner = m[4];
+		for (const cls of hidden) inner = inner.replace(new RegExp(`<span class="${cls}[ "][^>]*>[^<]*</span>`, 'g'), '');
+		const shown = words(inner.replace(/<[^>]*>/g, ''));
+		const name = words(m[3]);
+		if (shown.length && !name.some((_, i) => shown.every((w, j) => name[i + j] === w))) bad.push(`"${m[3]}" shows "${shown.join(' ')}"`);
+	}
+	return bad;
+}
+
+test('label in name (0.8.3): the side menu, open and shrunk, its counts and brand; the account menu; the bottom bar', () => {
+	const top = [{ href: '/saved', label: 'Saved', icon: 'bookmark', count: 3, quiet: true, says: ', 3 calls' }];
+	const groups = [
+		{ id: 'a', label: 'Admin', href: '/admin', icon: 'shield', count: 2, says: ', 2 waiting', entries: [{ href: '/admin/x', label: 'X', icon: 'list', count: 2, says: ', 2 waiting' }, { href: '/admin/y', label: 'Y', icon: 'list', count: 4 }] },
+		{ id: 'b', label: 'Albums', href: '/albums', icon: 'list', dot: true, says: ', new pages', entries: [{ href: '/albums/7', label: 'Storm', icon: 'list' }] }
+	];
+	const brand = { name: 'PagerArchive', mark: 'PA', href: '/' };
+	for (const shrunk of [false, true]) {
+		const out = html(c.Menu, { brand, top, groups, shrunk, version: '1.2.3', versionHref: '/notes' });
+		// Shrunk, the styles hide the labels and the brand's name (.shrunk .label, .shrunk .brand .name).
+		assert.deepEqual(labelsNotInName(out, shrunk ? ['label', 'name'] : []), [], `shrunk: ${shrunk}`);
+		// The count is a word apart from the label, though the row draws no space.
+		assert.match(out, /<span class="label[^"]*">Admin<\/span> <span class="count/);
+	}
+	const shrunk = html(c.Menu, { brand, shrunk: true });
+	assert.match(shrunk, /<a class="brand[^"]*" href="\/" aria-label="PA, PagerArchive">/);
+	// The mark defaults to the name's first two letters, and names it first too.
+	assert.match(html(c.Menu, { brand: { name: 'Example', href: '/' }, shrunk: true }), /aria-label="Ex, Example"/);
+	// Open, the brand's words are its name: no aria-label.
+	assert.doesNotMatch(html(c.Menu, { brand }), /class="brand[^"]*"[^>]*aria-label/);
+
+	const account = html(c.AccountMenu, { account: { name: 'Sam Example', email: 'sam@example.org' } });
+	assert.deepEqual(labelsNotInName(account), []);
+	assert.match(account, /aria-label="SE, Account menu, Sam Example"[^>]*>.*>SE</s);
+	// By email alone: its initials, from the email.
+	assert.match(html(c.AccountMenu, { account: { email: 'sam@example.org' } }), /aria-label="SE, Account menu, sam@example\.org"/);
+	assert.deepEqual(labelsNotInName(html(c.AccountMenu, { account: null })), []);
+
+	const bar = html(c.BottomBar, { entries: top, groups, moreDot: true, moreSays: ', new pages', version: '1.2.3', versionHref: '/notes' });
+	assert.deepEqual(labelsNotInName(bar), []);
+	assert.deepEqual(labelsNotInName(html(c.AppSwitcher, { name: 'PagerArchive', href: '/', icon: 'pager' })), []);
 });
 
 test("the bottom bar: three entries and More; More's sheet leaves out what's desktop only", () => {

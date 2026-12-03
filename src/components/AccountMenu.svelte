@@ -15,6 +15,10 @@
 	// keeps it, and in the shared theme cookie in a combined deployment
 	// (applyTheme in look.js writes it, or deletes it for Auto, the system's).
 	// If ontheme throws, the old theme comes back and the menu says so.
+	//
+	// Signed in, the button shows the initials, so its name starts with
+	// them: "SE, Account menu, Sam Example" (label in name, WCAG 2.5.3,
+	// 0.8.3); someone who sees "SE" can say it to their speech software.
 	import Icon from './Icon.svelte';
 
 	/**
@@ -96,7 +100,7 @@
 		type="button"
 		aria-expanded={open}
 		aria-controls="{uid}-panel"
-		aria-label={account ? `Account menu${name ? `, ${name}` : ''}` : 'Account menu, signed out'}
+		aria-label={account ? (name ? `${initials}, Account menu, ${name}` : 'Account menu') : 'Account menu, signed out'}
 		onclick={() => (open = !open)}
 		>{#if account}<span class="avatar" aria-hidden="true">{initials}</span>{:else}<span class="avatar out" aria-hidden="true"><Icon name="account" /></span>{/if}</button
 	>
