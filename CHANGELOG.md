@@ -2,6 +2,17 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
+## 0.8.3
+
+Label in name (WCAG 2.5.3). axe-core 4.14 checks it by default (`label-content-name-mismatch`), and some of the frame's names didn't hold the words their element shows. Each name now does, with the shown words first where they weren't in it. Nothing visible changes: no token, class, pairing or layout.
+
+- **Account menu**: signed in, the button shows the initials, so its name starts with them: "SE, Account menu, Sam Example" (was "Account menu, Sam Example"). Signed out it is still "Account menu, signed out". **An app's test that finds the button by `/^Account menu/` must change**, to `/Account menu/` say.
+- **Side menu, a count**: an entry or group with a count ("Admin" and a "3" pill, named "Admin, 3 waiting") read as one word, "Admin3", because nothing parted the label from the pill. The markup now has a space between them (the flex row draws none, so nothing moves). An app's `says` must hold the number shown (", 3 waiting"), as it already did by its example.
+- **Bottom bar, More's sheet**: the same for an entry with a count ("Requests" and a "3" pill read "Requests3"): a space parts them in the markup.
+- **Side menu, the brand when shrunk**: it shows only the mark, so it's named "PA, PagerArchive" (was "PagerArchive"). Open, its words are still its name. A space now parts the mark from the name in the markup (nothing moves).
+- **Rules** (section 4, "Account menu" and "Side menu").
+- **Tests**: label in name for the side menu (open and shrunk, counts, dots, the brand), the account menu, the bottom bar and the switcher, read as axe reads it.
+
 ## 0.8.2
 
 A radio joins the frame's icons, as `radio` (owner, 2026-11-30). It's the icon PagerArchive's Listen button shows, exactly its paths (Tabler's device-radio), so both apps can draw the same one: PagerArchive's switcher names it, `otherApp: { …, icon: 'radio' }`, instead of passing its own `svg`. Nothing else changes; moving from 0.8.1 needs no change in the app.

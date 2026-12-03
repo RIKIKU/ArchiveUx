@@ -13,7 +13,7 @@
  * @property {number} [count] a pill; 0 or none shows none
  * @property {boolean} [quiet] the pill is soft: a count of things, not a call to act
  * @property {boolean} [dot] a dot, no number
- * @property {string} [says] the count or dot in words, added to the name (", 3 requests waiting")
+ * @property {string} [says] the count or dot in words, added to the name (", 3 requests waiting"); with a count, it holds the number shown (WCAG 2.5.3)
  */
 
 /**

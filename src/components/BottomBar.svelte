@@ -5,6 +5,9 @@
 	// menu by group, leaving out what's desktop only, and the version at its
 	// foot (where the release notice lands on a phone: More is the
 	// data-release-target). Under 48rem only; on a desktop it draws nothing.
+	// A space parts an entry's label from its count in More's sheet, so its
+	// name ("Requests, 3 waiting") holds the words shown as whole words
+	// (WCAG 2.5.3, 0.8.3); the flex row draws none.
 	import Icon from './Icon.svelte';
 
 	/** @typedef {import('./types.js').Entry} Entry */
@@ -82,7 +85,7 @@
 			{#each g.entries as e (e.href)}
 				<li>
 					<a href={e.href} onclick={hide} aria-current={current === e.href ? 'page' : undefined} aria-label={named(e)}
-						><Icon name={e.icon} svg={e.svg} />{e.label}{#if e.dot}<span class="dot" aria-hidden="true"></span>{/if}{#if e.count}<span class="count" class:quiet={e.quiet} aria-hidden="true"
+						><Icon name={e.icon} svg={e.svg} />{e.label}{#if e.dot}<span class="dot" aria-hidden="true"></span>{/if}{#if e.count}{' '}<span class="count" class:quiet={e.quiet} aria-hidden="true"
 								>{e.count}</span
 							>{/if}</a
 					>

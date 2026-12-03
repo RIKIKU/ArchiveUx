@@ -205,7 +205,7 @@ Without one, the switcher is exactly as before 0.8.0 on every screen: the `switc
 
 From PagerArchive's; 0.3.0 makes it **work signed out** (ADR 0002), because an app may have people who never sign in (a listener).
 
-- Signed in (`account: { name, email }`): their initials as the button, then who they are, the app's links (`links`: Profile…), Colour theme, Look, the app's extras, and **Sign out**.
+- Signed in (`account: { name, email }`): their initials as the button, named by them first ("SE, Account menu, Sam Example": the words shown are in the name, WCAG 2.5.3, 0.8.3), then who they are, the app's links (`links`: Profile…), Colour theme, Look, the app's extras, and **Sign out**.
 - Signed out (`account: null`): an outline of a person as the button ("Account menu, signed out"), "Not signed in", **Sign in** (a link, `signIn="/signin"`, or a callback), and **the colour theme and the look, still choosable**. No Sign out.
 - The theme and the look apply at once, without reloading. The look is saved by the app's `onlook`: on the account when signed in, else as the app keeps its other settings, and in the shared look cookie when there is one (section 1, rule 7); if `onlook` throws, the old look comes back and the menu says "Couldn't save the look. Try again." The theme is saved the same way by the app's `ontheme` (0.7.0; `theme` stays bindable): as the app keeps it, and in the shared theme cookie when there is one (section 1, rule 8), typically `ontheme={(t) => applyTheme(t, { name: 'theme', domain })}`; if it throws, the old theme comes back and the menu says "Couldn't save the theme. Try again."
 - Look: a `--surface-2` panel with a `--control-border` edge, entries at least `--target` high, hover `--hover` (`account-signin` in `pairs.json`).
@@ -338,8 +338,9 @@ On `--bg` or `--surface` (the dock). A delayed call is never Live. The app offer
 
 - 48rem and wider: down the left, `--menu-width`, `--surface`, full height, scrolling on its own, `--layer-header`.
 - Groups under headings, each heading a link to its group's start page, each opening and closing; every page has an icon and a label; each entry at least `--target` high; current page `--accent-soft`/`--accent-soft-fg` and `aria-current="page"`; hover `--hover`.
-- **Shrunk** (`--menu-width-shrunk`): only the group icons, each with a tooltip and an accessible name; hovering over one or focusing it opens a flyout of its pages (`--flyout-width`, `--surface-2`, `--control-border`, `--layer-overlay`).
-- Counts (waiting requests and the like) are pills, `--count-min` wide. The build's version at the very foot (where the release notice lands on a desktop).
+- **Shrunk** (`--menu-width-shrunk`): only the group icons, each with a tooltip and an accessible name; hovering over one or focusing it opens a flyout of its pages (`--flyout-width`, `--surface-2`, `--control-border`, `--layer-overlay`). The brand shows only its mark, so its name starts with the mark ("PA, PagerArchive").
+- Counts (waiting requests and the like) are pills, `--count-min` wide, each also said in words in the entry's name (`says`, ", 3 requests waiting"), which holds the number shown. The build's version at the very foot (where the release notice lands on a desktop).
+- **Label in name** (WCAG 2.5.3, 0.8.3): wherever an entry, the brand or a button has a name of its own (`aria-label`), it holds every word the entry shows, as whole words: a space parts the label from its count in the markup ("Admin 3", within "Admin, 3 waiting"), though the row draws none.
 
 ### Dates
 
