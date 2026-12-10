@@ -102,8 +102,18 @@
 		{/snippet}
 		{#snippet notices()}
 			{#if notice}
-				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div class="notice notice-place" aria-live="polite" onclick={() => (notice = false)}>New release! <a href="#release" onclick={go}>Check out the release log</a></div>
+				<!-- A tap anywhere opens the (made-up) notes; the close button closes it (docs/design-system.md). -->
+				<div class="notice notice-place" aria-live="polite">
+					<a
+						class="notice-open"
+						href="#release"
+						onclick={(e) => {
+							go(e);
+							notice = false;
+						}}><strong>New release!</strong> Example 0.3.0 is out: <span class="notice-cta">tap to see what's new</span></a
+					>
+					<button class="ghost notice-close" type="button" aria-label="Close" onclick={() => (notice = false)}><Icon name="close" /></button>
+				</div>
 			{/if}
 		{/snippet}
 
@@ -246,7 +256,8 @@
 		flex: none;
 	}
 	.notice {
-		padding: var(--space-sm) var(--space-md);
+		display: flex;
+		align-items: stretch;
 		border: var(--border-width-strong) solid var(--notice-edge);
 		border-radius: var(--radius);
 		background: var(--highlight);
@@ -255,7 +266,24 @@
 		font-size: var(--text-sm);
 		line-height: var(--leading-tight);
 	}
-	.notice a {
+	.notice-open {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: var(--space-sm) var(--space-md);
+		color: var(--fg);
+		text-decoration: none;
+	}
+	.notice-cta {
 		font-weight: var(--weight-strong);
+		text-decoration: underline;
+	}
+	.notice-close {
+		flex: none;
+		align-self: stretch;
+		min-width: var(--target-coarse);
+		min-height: var(--target-coarse);
+		padding: 0;
+		border-radius: 0 var(--radius) var(--radius) 0;
+		border-left-color: var(--notice-edge);
 	}
 </style>
