@@ -209,6 +209,39 @@ test('label in name (0.8.3): the side menu, open and shrunk, its counts and bran
 	assert.deepEqual(labelsNotInName(html(c.AppSwitcher, { name: 'PagerArchive', href: '/', icon: 'pager' })), []);
 });
 
+test("What's new: none by default; the side menu's row, where the notice lands; first in More's sheet; a dot said as new while unseen", () => {
+	const brand = { name: 'PagerArchive', mark: 'PA', href: '/' };
+	const groups = [{ id: 'help', label: 'Help', href: '/help', icon: 'help', entries: [{ href: '/help/start', label: 'Start', icon: 'help' }] }];
+	const whatsNew = { href: '/notes/1.2.3', version: '1.2.3', unseen: true };
+	// None by default: the version is where the notice lands, as before.
+	assert.doesNotMatch(html(c.Menu, { brand, version: '1.2.3', versionHref: '/notes' }), /data-whats-new|What's new/);
+	assert.doesNotMatch(html(c.BottomBar, { groups, version: '1.2.3' }), /data-whats-new|What's new/);
+	for (const shrunk of [false, true]) {
+		const out = html(c.Menu, { brand, groups, shrunk, version: '1.2.3', versionHref: '/notes', whatsNew });
+		const row = out.match(/<a[^>]*data-whats-new[^>]*>[\s\S]*?<\/a>/)?.[0];
+		assert.ok(row, out);
+		assert.match(row, /href="\/notes\/1\.2\.3"/);
+		assert.match(row, /target="_blank"/);
+		assert.match(row, /rel="noopener noreferrer"/);
+		assert.match(row, /aria-label="What&#39;s new in v1\.2\.3, new"|aria-label="What's new in v1\.2\.3, new"/);
+		assert.match(row, /class="dot[^"]*" aria-hidden="true"/);
+		// It's where the notice lands; the version no longer is.
+		assert.match(row, /data-release-target/);
+		assert.equal((out.match(/data-release-target/g) ?? []).length, 1, `shrunk: ${shrunk}`);
+		assert.deepEqual(labelsNotInName(out, shrunk ? ['label', 'name'] : []), [], `shrunk: ${shrunk}`);
+	}
+	// Seen: no dot, and its words are its name.
+	const seen = html(c.Menu, { brand, version: '1.2.3', whatsNew: { ...whatsNew, unseen: false } }).match(/<a[^>]*data-whats-new[^>]*>[\s\S]*?<\/a>/)[0];
+	assert.doesNotMatch(seen, /class="dot|aria-label/);
+	assert.match(seen, /What(&#39;|')s new in v1\.2\.3/);
+	// More's sheet: first, before the groups.
+	const bar = html(c.BottomBar, { groups, version: '1.2.3', versionHref: '/notes', whatsNew });
+	const sheet = bar.match(/<dialog[\s\S]*<\/dialog>/)[0];
+	assert.ok(sheet.indexOf('data-whats-new') >= 0 && sheet.indexOf('data-whats-new') < sheet.indexOf('href="/help"'), sheet);
+	assert.match(sheet, /<a[^>]*data-whats-new[^>]*target="_blank"[^>]*aria-label="What(&#39;|')s new in v1\.2\.3, new"/);
+	assert.deepEqual(labelsNotInName(bar), []);
+});
+
 test("the bottom bar: three entries and More; More's sheet leaves out what's desktop only", () => {
 	const entries = ['/a', '/b', '/c', '/d'].map((href) => ({ href, label: href.slice(1).toUpperCase(), icon: 'list' }));
 	const groups = [

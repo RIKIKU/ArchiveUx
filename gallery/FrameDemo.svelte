@@ -23,6 +23,10 @@
 	let signedIn = $state(flag('signedin', false));
 	let shrunk = $state(flag('shrunk', false));
 	let notice = $state(flag('notice', false));
+	// The "What's new" row (?whatsnew=0 hides it), with its dot until it's opened (?unseen=0).
+	let whats = $state(flag('whatsnew', true));
+	let unseen = $state(flag('unseen', true));
+	const whatsNew = $derived(whats ? { href: '#release', version: '0.3.0', unseen, onopen: () => (unseen = false) } : null);
 	let look = $state(isLook(q.get('look')) ? q.get('look') : 'harbour');
 	let theme = $state(['light', 'dark'].includes(q.get('theme')) ? q.get('theme') : 'system');
 	let playing = $state(true);
@@ -84,6 +88,7 @@
 				onshrink={() => (shrunk = !shrunk)}
 				version="0.3.0"
 				versionHref="#release"
+				{whatsNew}
 			/>
 		{/snippet}
 		{#snippet start()}<span class="crumb">Listen</span>{/snippet}
@@ -98,12 +103,22 @@
 			/>
 		{/snippet}
 		{#snippet bottomBar()}
-			<BottomBar entries={top} {groups} {current} version="0.3.0" versionHref="#release" />
+			<BottomBar entries={top} {groups} {current} version="0.3.0" versionHref="#release" {whatsNew} moreDot={!!whatsNew?.unseen} moreSays={whatsNew?.unseen ? ', new release notes' : ''} />
 		{/snippet}
 		{#snippet notices()}
 			{#if notice}
-				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div class="notice notice-place" aria-live="polite" onclick={() => (notice = false)}>New release! <a href="#release" onclick={go}>Check out the release log</a></div>
+				<!-- A tap anywhere opens the (made-up) notes; the close button closes it (docs/design-system.md). -->
+				<div class="notice notice-place" aria-live="polite">
+					<a
+						class="notice-open"
+						href="#release"
+						onclick={(e) => {
+							go(e);
+							notice = false;
+						}}><strong>New release!</strong> Example 0.3.0 is out: <span class="notice-cta">tap to see what's new</span></a
+					>
+					<button class="ghost notice-close" type="button" aria-label="Close" onclick={() => (notice = false)}><Icon name="close" /></button>
+				</div>
 			{/if}
 		{/snippet}
 
@@ -117,6 +132,8 @@
 			<label><input type="checkbox" bind:checked={signedIn} /> Signed in</label>
 			<label><input type="checkbox" bind:checked={shrunk} /> Shrunk menu</label>
 			<label><input type="checkbox" bind:checked={notice} /> Notice</label>
+			<label><input type="checkbox" bind:checked={whats} /> What's new row</label>
+			<label><input type="checkbox" bind:checked={unseen} /> What's new unseen</label>
 			<label>Behind (s) <input class="narrow" type="number" min="0" bind:value={behind} /></label>
 		</fieldset>
 
@@ -246,7 +263,8 @@
 		flex: none;
 	}
 	.notice {
-		padding: var(--space-sm) var(--space-md);
+		display: flex;
+		align-items: stretch;
 		border: var(--border-width-strong) solid var(--notice-edge);
 		border-radius: var(--radius);
 		background: var(--highlight);
@@ -255,7 +273,24 @@
 		font-size: var(--text-sm);
 		line-height: var(--leading-tight);
 	}
-	.notice a {
+	.notice-open {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: var(--space-sm) var(--space-md);
+		color: var(--fg);
+		text-decoration: none;
+	}
+	.notice-cta {
 		font-weight: var(--weight-strong);
+		text-decoration: underline;
+	}
+	.notice-close {
+		flex: none;
+		align-self: stretch;
+		min-width: var(--target-coarse);
+		min-height: var(--target-coarse);
+		padding: 0;
+		border-radius: 0 var(--radius) var(--radius) 0;
+		border-left-color: var(--notice-edge);
 	}
 </style>

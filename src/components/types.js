@@ -35,6 +35,17 @@
  */
 
 /**
+ * The "What's new" row (Menu's foot, the top of More's sheet): a link to the
+ * running release's notes, in a new tab, with a dot while the person hasn't
+ * opened them (docs/design-system.md, "Notices and toasts").
+ * @typedef {object} WhatsNew
+ * @property {string} href the release's notes
+ * @property {string} version shown as "What's new in v{version}"
+ * @property {boolean} [unseen] a dot, said as ", new", until they're opened
+ * @property {() => void} [onopen] called when the row is opened (a click or a middle click), so the app can clear unseen
+ */
+
+/**
  * The other app, for the app switcher (combined deployment only).
  * @typedef {object} OtherApp
  * @property {string} name its name as shown ("PagerArchive")

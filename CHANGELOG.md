@@ -2,6 +2,19 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
+## 0.9.0
+
+A new rule for the release notice, and any notice that leaves by itself (owner, 2026-12-10, from PagerArchive's users: on a phone the link was hard to hit, and a tap beside it closed the notice instead; afterwards they didn't know where to find the release notes). No token, class or pairing changes. The notice is the app's own, drawn from tokens and classes ArchiveUx already has; `Menu` and `BottomBar` gain an optional `whatsNew` row, which draws nothing until an app passes it. Moving from 0.8.3 needs no change in an app until it follows the rule.
+
+- **A tap anywhere opens what the notice is about** (the release notes, in a new tab), and so do Enter and Space: the whole notice, but its close button, is one link, named by its words ("New release! PagerArchive 1.36.0 is out: tap to see what's new"). It used to close the notice.
+- **A close button**: at its end, the notice's full height, at least `--target-coarse` square (44 px in every look), a `button.ghost` with the `close` icon, named "Close", its start edge a `--notice-edge` rule (`notice-countdown`, 3:1 on `--highlight`). It only closes; Esc and the notice's time close it too. Until now the rule was no close button.
+- **12 s on screen**, not 8 s: what PagerArchive has shown since the owner's 2026-11-30 decision. The countdown line, waiting while touched, hovered or focused, and the flight into the version and `.release-landed` stay as they were.
+- **A "What's new" row** (owner, 2026-12-10: users couldn't find the small version tag). `Menu` and `BottomBar` take `whatsNew: { href, version, unseen, onopen }` (the `WhatsNew` type) and draw "What's new in v{version}" with the `info` icon, opening `href` in a new tab and calling `onopen`; while `unseen`, a dot, and ", new" in its name. On a phone it's first in More's sheet, seen without scrolling; on a desktop it's in the side menu's foot above Shrink menu; shrunk, its icon and dot with a tooltip. With it, the notice lands on the row on a desktop (`data-release-target` moves from the version to it); on a phone it still lands on More. Without `whatsNew`, nothing changes.
+- **Found again later**: gone unopened, More keeps its dot ("More, new release notes") and the row its dot, until the notes are opened.
+- **Rules** (section 4, "Notices and toasts", "Bottom bar", "Side menu"); `components-plan.md`'s `ReleaseNotice` line.
+- **Gallery**: the notice sample (first page) and the frame page's notice (`?notice=1`) follow it: a tap opens the made-up notes, the close button closes, 12 s. The frame page has the "What's new" row in the side menu and More, unseen until opened (`?whatsnew=0`, `?unseen=0`).
+- **Tests**: the row in the side menu (open and shrunk) and in More, its dot and name, where the notice lands, and nothing without it.
+
 ## 0.8.3
 
 Label in name (WCAG 2.5.3). axe-core 4.14 checks it by default (`label-content-name-mismatch`), and some of the frame's names didn't hold the words their element shows. Each name now does, with the shown words first where they weren't in it. Nothing visible changes: no token, class, pairing or layout.

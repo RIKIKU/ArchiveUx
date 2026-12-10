@@ -122,12 +122,14 @@
 	);
 
 	// The notice demo: the release notice's timing (docs/design-system.md).
-	const HOLD = 8000;
+	const HOLD = 12000;
 	let shown = $state(true);
+	let opened = $state(false); // the made-up notes were opened (a tap anywhere but the close button)
 	let held = $state(false);
 	let runs = $state(0);
 	function again() {
 		shown = false;
+		opened = false;
 		requestAnimationFrame(() => {
 			runs++;
 			shown = true;
@@ -330,23 +332,36 @@
 			</div>
 			<div class="card">
 				<h3>Notice</h3>
-				<p class="muted small">8 s, waits while touched, hovered or focused; a countdown line; a tap or Esc closes it; no X.</p>
+				<p class="muted small">12 s, waits while touched, hovered or focused; a countdown line; a tap anywhere opens the notes; its close button or Esc closes it.</p>
 				<button type="button" class="secondary" onclick={again}>Show the notice again</button>
 				<div class="notice-stage">
 					{#if shown}
 						{#key runs}
-							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+							<!-- svelte-ignore a11y_no_static_element_interactions -->
 							<div
 								class="notice"
 								aria-live="polite"
-								onclick={() => (shown = false)}
 								onpointerenter={() => (held = true)}
 								onpointerdown={() => (held = true)}
 								onpointerleave={() => (held = false)}
 								onfocusin={() => (held = true)}
 								onfocusout={() => (held = false)}
 							>
-								New release! <a href="#top" onclick={(e) => e.preventDefault()}>Check out the release log</a>
+								<a
+									class="notice-open"
+									href="#top"
+									onclick={(e) => {
+										e.preventDefault();
+										opened = true;
+										shown = false;
+									}}
+									onkeydown={(e) => {
+										if (e.key !== ' ') return;
+										e.preventDefault();
+										e.currentTarget.click();
+									}}><strong>New release!</strong> Example 1.36.0 is out: <span class="notice-cta">tap to see what's new</span></a
+								>
+								<button class="ghost notice-close" type="button" aria-label="Close" onclick={() => (shown = false)}><Icon name="close" /></button>
 								<span
 									class="countdown"
 									style:animation-duration="{HOLD}ms"
@@ -355,6 +370,8 @@
 								></span>
 							</div>
 						{/key}
+					{:else if opened}
+						<p class="muted small">Opened the (made-up) release notes.</p>
 					{/if}
 				</div>
 			</div>
@@ -656,8 +673,9 @@
 	}
 	.notice {
 		position: relative;
+		display: flex;
+		align-items: stretch;
 		max-width: min(var(--notice-width), 100%);
-		padding: var(--space-sm) var(--space-md);
 		border: var(--border-width-strong) solid var(--notice-edge);
 		border-radius: var(--radius);
 		background: var(--highlight);
@@ -666,10 +684,29 @@
 		font-size: var(--text-sm);
 		line-height: var(--leading-tight);
 	}
-	.notice a {
+	/* The whole notice but its close button is one link (docs/design-system.md). */
+	.notice-open {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: var(--space-sm) var(--space-md);
+		color: var(--fg);
+		text-decoration: none;
+	}
+	.notice-cta {
 		font-weight: var(--weight-strong);
+		text-decoration: underline;
+	}
+	.notice-close {
+		flex: none;
+		align-self: stretch;
+		min-width: var(--target-coarse);
+		min-height: var(--target-coarse);
+		padding: 0;
+		border-radius: 0 var(--radius) var(--radius) 0;
+		border-left-color: var(--notice-edge);
 	}
 	.countdown {
+		pointer-events: none;
 		position: absolute;
 		left: var(--space-sm);
 		right: var(--space-sm);
