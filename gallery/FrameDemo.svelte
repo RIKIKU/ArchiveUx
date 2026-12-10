@@ -23,6 +23,10 @@
 	let signedIn = $state(flag('signedin', false));
 	let shrunk = $state(flag('shrunk', false));
 	let notice = $state(flag('notice', false));
+	// The "What's new" row (?whatsnew=0 hides it), with its dot until it's opened (?unseen=0).
+	let whats = $state(flag('whatsnew', true));
+	let unseen = $state(flag('unseen', true));
+	const whatsNew = $derived(whats ? { href: '#release', version: '0.3.0', unseen, onopen: () => (unseen = false) } : null);
 	let look = $state(isLook(q.get('look')) ? q.get('look') : 'harbour');
 	let theme = $state(['light', 'dark'].includes(q.get('theme')) ? q.get('theme') : 'system');
 	let playing = $state(true);
@@ -84,6 +88,7 @@
 				onshrink={() => (shrunk = !shrunk)}
 				version="0.3.0"
 				versionHref="#release"
+				{whatsNew}
 			/>
 		{/snippet}
 		{#snippet start()}<span class="crumb">Listen</span>{/snippet}
@@ -98,7 +103,7 @@
 			/>
 		{/snippet}
 		{#snippet bottomBar()}
-			<BottomBar entries={top} {groups} {current} version="0.3.0" versionHref="#release" />
+			<BottomBar entries={top} {groups} {current} version="0.3.0" versionHref="#release" {whatsNew} moreDot={!!whatsNew?.unseen} moreSays={whatsNew?.unseen ? ', new release notes' : ''} />
 		{/snippet}
 		{#snippet notices()}
 			{#if notice}
@@ -127,6 +132,8 @@
 			<label><input type="checkbox" bind:checked={signedIn} /> Signed in</label>
 			<label><input type="checkbox" bind:checked={shrunk} /> Shrunk menu</label>
 			<label><input type="checkbox" bind:checked={notice} /> Notice</label>
+			<label><input type="checkbox" bind:checked={whats} /> What's new row</label>
+			<label><input type="checkbox" bind:checked={unseen} /> What's new unseen</label>
 			<label>Behind (s) <input class="narrow" type="number" min="0" bind:value={behind} /></label>
 		</fieldset>
 

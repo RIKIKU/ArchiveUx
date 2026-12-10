@@ -2,7 +2,9 @@
 	// The bottom bar on phones (docs/design-system.md, section 4, "Bottom
 	// bar"), moved from PagerArchive's BottomBar.svelte with its entries as
 	// props. Up to three entries, then More: a modal sheet with the rest of the
-	// menu by group, leaving out what's desktop only, and the version at its
+	// menu by group (first the optional "What's new" row, whatsNew: the
+	// release's notes, with a dot until they're opened), leaving out what's
+	// desktop only, and the version at its
 	// foot (where the release notice lands on a phone: More is the
 	// data-release-target). Under 48rem only; on a desktop it draws nothing.
 	// A space parts an entry's label from its count in More's sheet, so its
@@ -21,10 +23,11 @@
 	 *   moreDot?: boolean,
 	 *   moreSays?: string,
 	 *   version?: string,
-	 *   versionHref?: string
+	 *   versionHref?: string,
+	 *   whatsNew?: import('./types.js').WhatsNew | null
 	 * }}
 	 */
-	let { entries = [], groups = [], current = '', moreDot = false, moreSays = '', version = '', versionHref } = $props();
+	let { entries = [], groups = [], current = '', moreDot = false, moreSays = '', version = '', versionHref, whatsNew = null } = $props();
 
 	/** @type {HTMLDialogElement} */
 	let dialog;
@@ -77,6 +80,23 @@
 		<h2 id="more-title">More</h2>
 		<button class="ghost" type="button" onclick={hide}><Icon name="close" />Close</button>
 	</div>
+	{#if whatsNew}
+		<!-- What's new, first in the sheet, seen without scrolling (docs/design-system.md, "Notices and toasts"). -->
+		<ul class="whats">
+			<li>
+				<a
+					data-whats-new
+					href={whatsNew.href}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={whatsNew.unseen ? `What's new in v${whatsNew.version}, new` : undefined}
+					onclick={() => (whatsNew?.onopen?.(), hide())}
+					onauxclick={() => whatsNew?.onopen?.()}
+					><Icon name="info" />What's new in v{whatsNew.version}{#if whatsNew.unseen}<span class="dot" aria-hidden="true"></span>{/if}</a
+				>
+			</li>
+		</ul>
+	{/if}
 	{#each sheet as g (g.id)}
 		<h3>
 			<Icon name={g.icon} svg={g.svg} /><a href={g.href} onclick={hide} aria-label={named(g)}>{g.label}</a>{#if g.dot}<span class="dot" aria-hidden="true"></span>{/if}
@@ -186,6 +206,12 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.more .whats {
+		margin-top: var(--space-md);
+	}
+	.whats a {
+		font-weight: var(--weight-strong);
 	}
 	.more li a {
 		display: flex;

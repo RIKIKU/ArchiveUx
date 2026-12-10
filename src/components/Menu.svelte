@@ -7,8 +7,10 @@
 	// The brand at the top; entries before the groups (top); groups under
 	// headings that open and close, each heading a link to its group's start
 	// page; counts as pills and dots, each also said in words (says); a foot
-	// for the app's own alerts; Shrink menu; the version at the very foot,
-	// where the release notice lands (data-release-target). Shrunk, only the
+	// for the app's own alerts; the optional "What's new" row (whatsNew), a
+	// link to the release's notes with a dot until they're opened, where the
+	// release notice lands (data-release-target); Shrink menu; the version at
+	// the very foot, where the notice lands without the row. Shrunk, only the
 	// icons show, each with a tooltip and an accessible name, and hovering
 	// over a group or focusing it opens a flyout of its pages.
 	import Icon from './Icon.svelte';
@@ -28,10 +30,15 @@
 	 *   onshrink?: () => void,
 	 *   version?: string,
 	 *   versionHref?: string,
+	 *   whatsNew?: import('./types.js').WhatsNew | null,
 	 *   foot?: import('svelte').Snippet<[{ shrunk: boolean }]>
 	 * }}
 	 */
-	let { brand, current = '', top = [], groups = [], open = {}, ontoggle, shrunk = false, onshrink, version = '', versionHref, foot } = $props();
+	let { brand, current = '', top = [], groups = [], open = {}, ontoggle, shrunk = false, onshrink, version = '', versionHref, whatsNew = null, foot } = $props();
+	// The "What's new" row: named by its words, and ", new" while unseen;
+	// shrunk, it shows only its icon (and dot), so the name says it all.
+	const whatsLabel = $derived(whatsNew ? `What's new in v${whatsNew.version}` : '');
+	const whatsName = $derived(whatsNew && (shrunk || whatsNew.unseen) ? `${whatsLabel}${whatsNew.unseen ? ', new' : ''}` : undefined);
 
 	const holds = (/** @type {Group} */ g) => current === g.href || g.entries.some((e) => e.href === current);
 	const isOpen = (/** @type {Group} */ g) => shrunk || holds(g) || (open[g.id] ?? !g.closed);
@@ -97,6 +104,24 @@
 	</ul>
 	<div class="foot">
 		{@render foot?.({ shrunk })}
+		{#if whatsNew}
+			<!-- What's new: where the release notice lands, in place of the version (docs/design-system.md, "Notices and toasts"). -->
+			<div class="tipped">
+				<a
+					class="item whats-new"
+					data-release-target
+					data-whats-new
+					href={whatsNew.href}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={whatsName}
+					onclick={() => whatsNew?.onopen?.()}
+					onauxclick={() => whatsNew?.onopen?.()}
+					><Icon name="info" /><span class="label">{whatsLabel}</span>{#if whatsNew.unseen}<span class="dot" aria-hidden="true"></span>{/if}</a
+				>
+				{#if shrunk}<span class="tip" aria-hidden="true">{whatsLabel}</span>{/if}
+			</div>
+		{/if}
 		<div class="tipped">
 			<button class="item shrink" type="button" aria-label={shrunk ? 'Widen the menu' : undefined} aria-pressed={shrunk} onclick={() => onshrink?.()}
 				><Icon name={shrunk ? 'widen' : 'shrink'} /><span class="label">Shrink menu</span></button
@@ -105,8 +130,8 @@
 		</div>
 		{#if version}
 			<p class="version">
-				{#if versionHref}<a data-release-target href={versionHref} target="_blank" rel="noopener noreferrer" aria-label={`Release notes for v${version}`}>v{version}</a
-					>{:else}<span data-release-target>v{version}</span>{/if}
+				{#if versionHref}<a data-release-target={whatsNew ? undefined : true} href={versionHref} target="_blank" rel="noopener noreferrer" aria-label={`Release notes for v${version}`}>v{version}</a
+					>{:else}<span data-release-target={whatsNew ? undefined : true}>v{version}</span>{/if}
 			</p>
 		{/if}
 	</div>
@@ -297,6 +322,7 @@
 	}
 	.shrunk .top,
 	.shrunk .head,
+	.shrunk .whats-new,
 	.shrunk .shrink {
 		position: relative;
 		justify-content: center;
@@ -312,7 +338,8 @@
 		padding: 0 var(--space-3xs);
 	}
 	.shrunk .top .dot,
-	.shrunk .head .dot {
+	.shrunk .head .dot,
+	.shrunk .whats-new .dot {
 		position: absolute;
 		top: var(--space-2xs);
 		right: var(--space-2xs);
