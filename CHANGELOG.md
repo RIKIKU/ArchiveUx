@@ -2,7 +2,7 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
-## Unreleased
+## 0.9.0
 
 A new rule for the release notice, and any notice that leaves by itself (owner, 2026-12-10, from PagerArchive's users: on a phone the link was hard to hit, and a tap beside it closed the notice instead; afterwards they didn't know where to find the release notes). No token, class or pairing changes. The notice is the app's own, drawn from tokens and classes ArchiveUx already has; `Menu` and `BottomBar` gain an optional `whatsNew` row, which draws nothing until an app passes it. Moving from 0.8.3 needs no change in an app until it follows the rule.
 
