@@ -2,6 +2,18 @@
 
 Every release of `archiveux`. Apps pin a release tag (`github:RIKIKU/ArchiveUx#vX.Y.Z`), so read the entries between your tag and the new one before you upgrade.
 
+## 0.10.0
+
+Groups that fold in the phone's More sheet (PagerArchive's owner, 2026-12-17: on phones, Reports and Administration start closed; each heading is a button, with no count beside it; the group holding the current page starts open; the app remembers, per device, what the person opened or closed).
+
+**Nothing changes for an app that doesn't opt in**: a group without `folds` is drawn in More exactly as in 0.9.0, the side menu (`Menu`) doesn't change at all, and no token, class or pairing changes. Moving from 0.9.0 needs no change in the app; to fold a group in More, set `folds` on it and pass `BottomBar` the same `open` and `ontoggle` as `Menu`.
+
+- **`folds`** (a `Group`): in More's sheet its heading is a `<button>` the sheet's width and at least `--target` high, in the heading row's look, with the group's icon, its label and a chevron (`open`/`closed`, as the side menu's), `aria-expanded` and `aria-controls` naming its list; the list is `hidden` while it's closed. No count, dot or `says` beside it, so its name is just its label (label in name holds); its pages keep their own. The heading no longer links to the group's start page. `Menu` ignores `folds`.
+- **`BottomBar`** takes `open` (`Record<string, boolean>`, what the person opened or closed, the app's to keep) and `ontoggle(id, wasOpen)`, as `Menu` does, so an app can pass both the same handler. Each time More opens, a folding group starts open if it holds the current page (its start page or one of its pages), else as `open[id]` says, else unless it's `closed`. A tap shows or hides its pages at once and calls `ontoggle` with the group's id and whether it was open.
+- **Rules** (section 4, "Bottom bar").
+- **Gallery**: the frame page's "Groups fold in More" (`?folds=1`), with a closed Reports group; what's opened or closed is kept as the side menu's is.
+- **Tests**: a closed folding group (a button, `aria-expanded="false"`, its list hidden, no count or dot even when set), the group holding the current page, `open` over `closed`, a tap calling `ontoggle(id, wasOpen)` and flipping it, and a group without `folds` (and the side menu) as before.
+
 ## 0.9.0
 
 A new rule for the release notice, and any notice that leaves by itself (owner, 2026-12-10, from PagerArchive's users: on a phone the link was hard to hit, and a tap beside it closed the notice instead; afterwards they didn't know where to find the release notes). No token, class or pairing changes. The notice is the app's own, drawn from tokens and classes ArchiveUx already has; `Menu` and `BottomBar` gain an optional `whatsNew` row, which draws nothing until an app passes it. Moving from 0.8.3 needs no change in an app until it follows the rule.

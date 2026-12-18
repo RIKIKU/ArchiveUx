@@ -256,6 +256,90 @@ test("the bottom bar: three entries and More; More's sheet leaves out what's des
 	assert.match(out, /aria-current="page"[^>]*data-release-target|data-release-target[^>]*aria-current="page"|aria-haspopup="dialog"[^>]*aria-current="page"/);
 });
 
+// Groups that fold in More (0.10.0, opt-in).
+const foldGroups = () => [
+	{ id: 'reports', label: 'Reports', href: '/reports', icon: 'list', folds: true, closed: true, count: 4, dot: true, says: ', 4 new', entries: [{ href: '/reports/day', label: 'Day', icon: 'list', count: 4, says: ', 4 new' }] },
+	{ id: 'admin', label: 'Administration', href: '/admin', icon: 'shield', folds: true, closed: true, entries: [{ href: '/admin/people', label: 'People', icon: 'users' }] },
+	{ id: 'help', label: 'Help', href: '/help', icon: 'help', count: 2, dot: true, says: ', 2 new', entries: [{ href: '/help/start', label: 'Start', icon: 'help' }] }
+];
+const sheetOf = (props) => html(c.BottomBar, props).match(/<dialog[\s\S]*<\/dialog>/)[0];
+const foldOf = (sheet, id) => {
+	const button = sheet.match(new RegExp(`<h3 class="fold[^"]*"><button[^>]*aria-controls="more-${id}"[^>]*>[\\s\\S]*?</button></h3>`))?.[0];
+	const list = sheet.match(new RegExp(`<ul id="more-${id}"[^>]*>`))?.[0];
+	return { button, list, expanded: button?.match(/aria-expanded="(true|false)"/)?.[1], hidden: /\shidden/.test(list ?? '') };
+};
+
+test('folds in More: a closed group is a heading button, aria-expanded false, its list hidden; no count, dot or says in it', () => {
+	const sheet = sheetOf({ groups: foldGroups(), current: '/help/start' });
+	const r = foldOf(sheet, 'reports');
+	assert.ok(r.button && r.list, sheet);
+	assert.match(r.button, /<button type="button"/);
+	assert.equal(r.expanded, 'false');
+	assert.ok(r.hidden, r.list);
+	// Its icon, its label, the closed chevron; nothing else, and named by its words alone.
+	assert.match(r.button, new RegExp(`${escape(c.index.icons.list)}</svg><span class="label[^"]*">Reports</span><svg[^>]*>${escape(c.index.icons.closed)}</svg></button>`));
+	assert.doesNotMatch(r.button, /class="count|class="dot|aria-label|4 new|href=/);
+	// The heading is no longer a link to the group's start page.
+	assert.doesNotMatch(sheet, /href="\/reports"/);
+	// Its pages keep their own marks.
+	assert.match(sheet, /href="\/reports\/day"[^>]*aria-label="Day, 4 new"/);
+	assert.deepEqual(labelsNotInName(sheet), []);
+});
+
+test('folds in More: the group holding the current page starts open; open[id] overrides closed; else not closed is open', () => {
+	// Holding the current page (an entry, or its start page): open, whatever open says.
+	for (const current of ['/admin/people', '/admin']) {
+		const a = foldOf(sheetOf({ groups: foldGroups(), current, open: { admin: false } }), 'admin');
+		assert.equal(a.expanded, 'true', current);
+		assert.ok(!a.hidden, a.list);
+		assert.match(a.button, new RegExp(`${escape(c.index.icons.open)}</svg></button>`));
+	}
+	// What the person left: open[id] over closed, both ways.
+	const opened = sheetOf({ groups: foldGroups(), current: '/help/start', open: { reports: true } });
+	assert.equal(foldOf(opened, 'reports').expanded, 'true');
+	assert.equal(foldOf(opened, 'admin').expanded, 'false');
+	const shut = sheetOf({ groups: foldGroups().map((g) => ({ ...g, closed: false })), current: '/help/start', open: { reports: false } });
+	assert.equal(foldOf(shut, 'reports').expanded, 'false');
+	assert.equal(foldOf(shut, 'admin').expanded, 'true');
+});
+
+test("folds in More: a tap flips it at once and calls ontoggle(id, wasOpen), as Menu's does", async () => {
+	const { foldOpen, toggleFold, startsOpen } = await server.ssrLoadModule('/src/components/folds.js');
+	const [reports] = foldGroups();
+	const calls = [];
+	const ontoggle = (id, was) => calls.push([id, was]);
+	const shown = {};
+	assert.equal(startsOpen(reports, '/'), false);
+	toggleFold(shown, reports, '/', {}, ontoggle);
+	assert.equal(foldOpen(shown, reports, '/', {}), true);
+	toggleFold(shown, reports, '/', {}, ontoggle);
+	assert.equal(foldOpen(shown, reports, '/', {}), false);
+	assert.deepEqual(calls, [['reports', false], ['reports', true]]);
+	// Without ontoggle it still flips.
+	toggleFold(shown, reports, '/', {});
+	assert.equal(shown.reports, true);
+	// An app keeping open as Menu's handler does: the next time More opens, it opens as left.
+	let open = {};
+	const keep = (id, was) => (open = { ...open, [id]: !was });
+	toggleFold({}, reports, '/', open, keep);
+	assert.deepEqual(open, { reports: true });
+	assert.equal(foldOf(sheetOf({ groups: foldGroups(), open }), 'reports').expanded, 'true');
+	toggleFold({}, reports, '/', open, keep);
+	assert.equal(foldOf(sheetOf({ groups: foldGroups(), open }), 'reports').expanded, 'false');
+});
+
+test('folds in More: a group without folds is drawn as before (a link heading, its marks); the side menu ignores folds', () => {
+	const sheet = sheetOf({ groups: foldGroups(), current: '/help/start' });
+	assert.match(sheet, /<h3 class="[^"]*"><svg[^>]*>[\s\S]*?<\/svg><a href="\/help" aria-label="Help, 2 new"[^>]*>Help<\/a><span class="dot[^"]*" aria-hidden="true"><\/span><\/h3>/);
+	assert.doesNotMatch(sheet, /more-help|<h3 class="fold[^"]*"><button[^>]*more-help/);
+	const plain = sheetOf({ groups: foldGroups().filter((g) => !g.folds) });
+	assert.doesNotMatch(plain, /aria-expanded|\shidden[\s>=]|class="fold|<ul id=/);
+	// Menu draws the same groups exactly as without folds.
+	const brand = { name: 'Example', href: '/' };
+	const without = foldGroups().map(({ folds, ...g }) => g);
+	assert.equal(html(c.Menu, { brand, groups: foldGroups(), current: '/help/start' }), html(c.Menu, { brand, groups: without, current: '/help/start' }));
+});
+
 test('an icon is hidden from assistive technology; an app passes its own as svg', () => {
 	assert.match(html(c.Icon, { name: 'switch' }), /<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path/);
 	assert.match(html(c.Icon, { svg: '<circle cx="12" cy="12" r="4" />' }), /<circle cx="12"/);

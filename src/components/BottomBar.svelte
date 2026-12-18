@@ -10,7 +10,16 @@
 	// A space parts an entry's label from its count in More's sheet, so its
 	// name ("Requests, 3 waiting") holds the words shown as whole words
 	// (WCAG 2.5.3, 0.8.3); the flex row draws none.
+	//
+	// A group with folds (0.10.0, opt-in) has a button for its heading in the
+	// sheet, which shows or hides its pages (folds.js): it starts open, each
+	// time the sheet opens, if it holds the current page, else as the person
+	// left it (open, the app's to keep), else unless it's closed; a tap flips
+	// it at once and calls ontoggle(id, wasOpen), as Menu's does. Its name is
+	// its label: no count, dot or says beside it. A group without folds is
+	// drawn as before, its heading a link to its start page.
 	import Icon from './Icon.svelte';
+	import { foldOpen, toggleFold } from './folds.js';
 
 	/** @typedef {import('./types.js').Entry} Entry */
 	/** @typedef {import('./types.js').Group} Group */
@@ -24,14 +33,19 @@
 	 *   moreSays?: string,
 	 *   version?: string,
 	 *   versionHref?: string,
-	 *   whatsNew?: import('./types.js').WhatsNew | null
+	 *   whatsNew?: import('./types.js').WhatsNew | null,
+	 *   open?: Record<string, boolean>,
+	 *   ontoggle?: (id: string, open: boolean) => void
 	 * }}
 	 */
-	let { entries = [], groups = [], current = '', moreDot = false, moreSays = '', version = '', versionHref, whatsNew = null } = $props();
+	let { entries = [], groups = [], current = '', moreDot = false, moreSays = '', version = '', versionHref, whatsNew = null, open = {}, ontoggle } = $props();
 
 	/** @type {HTMLDialogElement} */
 	let dialog;
 	let more = $state(false);
+	// The folding groups the person flipped since the sheet last opened.
+	/** @type {Record<string, boolean>} */
+	let flipped = $state({});
 	const shown = $derived(entries.slice(0, 3));
 	const sheet = $derived(
 		groups
@@ -43,6 +57,7 @@
 	const named = (/** @type {Entry | Group} */ x) => (x.says ? `${x.label}${x.says}` : x.count ? `${x.label}, ${x.count}` : undefined);
 
 	function show() {
+		flipped = {};
 		dialog.showModal();
 		more = true;
 	}
@@ -98,10 +113,19 @@
 		</ul>
 	{/if}
 	{#each sheet as g (g.id)}
-		<h3>
-			<Icon name={g.icon} svg={g.svg} /><a href={g.href} onclick={hide} aria-label={named(g)}>{g.label}</a>{#if g.dot}<span class="dot" aria-hidden="true"></span>{/if}
-		</h3>
-		<ul>
+		{@const opened = !g.folds || foldOpen(flipped, g, current, open)}
+		{#if g.folds}
+			<h3 class="fold">
+				<button type="button" aria-expanded={opened} aria-controls="more-{g.id}" onclick={() => toggleFold(flipped, g, current, open, ontoggle)}
+					><Icon name={g.icon} svg={g.svg} /><span class="label">{g.label}</span><Icon name={opened ? 'open' : 'closed'} /></button
+				>
+			</h3>
+		{:else}
+			<h3>
+				<Icon name={g.icon} svg={g.svg} /><a href={g.href} onclick={hide} aria-label={named(g)}>{g.label}</a>{#if g.dot}<span class="dot" aria-hidden="true"></span>{/if}
+			</h3>
+		{/if}
+		<ul id={g.folds ? `more-${g.id}` : undefined} hidden={!opened}>
 			{#each g.entries as e (e.href)}
 				<li>
 					<a href={e.href} onclick={hide} aria-current={current === e.href ? 'page' : undefined} aria-label={named(e)}
@@ -156,6 +180,34 @@
 	}
 	h3 a {
 		color: inherit;
+	}
+	/* A folding group's heading (0.10.0): the heading row's look, as a
+	   button the sheet's width and at least --target high. */
+	h3.fold {
+		display: block;
+	}
+	.fold button {
+		justify-content: flex-start;
+		width: 100%;
+		padding: 0;
+		border-color: transparent;
+		border-radius: var(--radius-small);
+		background: transparent;
+		color: inherit;
+		font-weight: inherit;
+		text-align: start;
+	}
+	.fold button:hover {
+		background: var(--hover);
+		border-color: transparent;
+	}
+	.fold button:active {
+		background: var(--accent-soft);
+		border-color: transparent;
+		color: var(--accent-soft-fg);
+	}
+	.fold .label {
+		flex: 1;
 	}
 	.version {
 		margin: var(--space-lg) 0 0;

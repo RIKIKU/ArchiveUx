@@ -27,6 +27,7 @@
  * @property {string} href its start page
  * @property {boolean} [closed] closed until the person opens it (unless it holds the current page)
  * @property {boolean} [desktopOnly] left out of the phone's More sheet
+ * @property {boolean} [folds] in the phone's More sheet, its heading is a button that shows or hides its pages (closed per closed, unless it holds the current page; as the person left it, per BottomBar's open); no count, dot or says beside it there. The side menu ignores it (0.10.0)
  * @property {number} [count]
  * @property {boolean} [dot]
  * @property {string} [says]
