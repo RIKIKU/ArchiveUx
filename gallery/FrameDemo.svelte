@@ -1,7 +1,7 @@
 <script>
 	// The frame in the gallery (frame.html): the whole page is the frame, as
 	// an app draws it, with made-up content. Everything optional starts as
-	// the address says (?dock=0, ?switcher=0, ?switchericon=1, ?signedin=1,
+	// the address says (?dock=0, ?switcher=0, ?switchericon=1, ?folds=1, ?signedin=1,
 	// ?shrunk=1, ?notice=1, ?look=console, ?theme=dark), and the switches on the page
 	// change it. The look and theme are chosen in the account menu, signed in
 	// or not.
@@ -42,7 +42,22 @@
 		{ href: '/recent', label: 'Recent', icon: 'clock', text: 'Calls from the last days' },
 		{ href: '/saved', label: 'Saved', icon: 'bookmark', text: 'Calls you put aside', count: 3, quiet: true, says: ', 3 calls' }
 	];
-	const groups = [
+	// Groups that fold in More (?folds=1, 0.10.0): a closed Reports group,
+	// and every group's heading a button there; the side menu ignores it.
+	let folds = $state(flag('folds', false));
+	const reports = {
+		id: 'reports',
+		label: 'Reports',
+		icon: 'list',
+		text: 'Counts by day and channel',
+		href: '/reports',
+		closed: true,
+		entries: [
+			{ href: '/reports/day', label: 'By day', icon: 'calendar' },
+			{ href: '/reports/channel', label: 'By channel', icon: 'list' }
+		]
+	};
+	const base = [
 		{
 			id: 'admin',
 			label: 'Administration',
@@ -68,6 +83,7 @@
 			entries: [{ href: '/help/start', label: 'Getting started', icon: 'help' }]
 		}
 	];
+	const groups = $derived(folds ? [reports, ...base].map((g) => ({ ...g, folds: true })) : base);
 	const leds = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'];
 	const go = (e) => e.preventDefault();
 	// The other app's icon: the frame's own pager (0.8.1), passed by name.
@@ -103,7 +119,18 @@
 			/>
 		{/snippet}
 		{#snippet bottomBar()}
-			<BottomBar entries={top} {groups} {current} version="0.3.0" versionHref="#release" {whatsNew} moreDot={!!whatsNew?.unseen} moreSays={whatsNew?.unseen ? ', new release notes' : ''} />
+			<BottomBar
+				entries={top}
+				{groups}
+				{current}
+				{open}
+				ontoggle={(id, was) => (open = { ...open, [id]: !was })}
+				version="0.3.0"
+				versionHref="#release"
+				{whatsNew}
+				moreDot={!!whatsNew?.unseen}
+				moreSays={whatsNew?.unseen ? ', new release notes' : ''}
+			/>
 		{/snippet}
 		{#snippet notices()}
 			{#if notice}
@@ -129,6 +156,7 @@
 			<label><input type="checkbox" bind:checked={dock} /> Dock</label>
 			<label><input type="checkbox" bind:checked={switcher} /> App switcher</label>
 			<label><input type="checkbox" bind:checked={switcherIcon} /> Switcher with its icon</label>
+			<label><input type="checkbox" bind:checked={folds} /> Groups fold in More</label>
 			<label><input type="checkbox" bind:checked={signedIn} /> Signed in</label>
 			<label><input type="checkbox" bind:checked={shrunk} /> Shrunk menu</label>
 			<label><input type="checkbox" bind:checked={notice} /> Notice</label>
